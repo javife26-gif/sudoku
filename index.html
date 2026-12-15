@@ -16,12 +16,13 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overscroll-behavior:none}
 body{background:var(--bg);overflow-y:auto}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
-#app{--vh:100vh;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px max(12px,env(safe-area-inset-right,0px)) 18px max(12px,env(safe-area-inset-left,0px));--s:min(94vw,calc(var(--vh) - 340px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),560px);width:100%}
+#app{--vh:100vh;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px max(12px,env(safe-area-inset-right,0px)) 18px max(12px,env(safe-area-inset-left,0px));--rs:340px;--s:min(94vw,calc(var(--vh) - var(--rs) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),560px);width:100%}
 @supports (height:100dvh){#app{--vh:100dvh}}
 header{width:var(--s);display:flex;justify-content:space-between;align-items:center}
 h1{font-size:clamp(18px,3.4vw,26px);margin:0;font-weight:800;letter-spacing:-.02em}
 .stat{font-variant-numeric:tabular-nums;font-size:clamp(14px,2.6vw,19px);text-align:right;line-height:1.3}
 .diff{width:var(--s);display:flex;gap:6px}
+#app.d{--rs:388px}#md{display:grid;grid-template-columns:1fr 1fr}#md .dn{grid-column:1/-1;display:flex;gap:6px}#md .dn button{flex:1;padding:7px 0}#md .dn button.ck{box-shadow:inset 0 0 0 2px var(--acc)}
 .diff button{flex:1;padding:9px 0;border:0;border-radius:10px;background:var(--btn);color:var(--ink);font:inherit;font-weight:600;font-size:clamp(14px,2.6vw,18px)}
 .diff button.on{background:var(--acc);color:var(--acc-t)}
 #board{width:var(--s);height:var(--s);display:grid;grid-template:repeat(9,1fr)/repeat(9,1fr);background:var(--panel);border:3px solid var(--line);border-radius:6px;overflow:hidden}
@@ -56,10 +57,10 @@ h1{font-size:clamp(18px,3.4vw,26px);margin:0;font-weight:800;letter-spacing:-.02
 .rl li.me{background:var(--peer);border-radius:8px}.rl .no{width:30px;text-align:center;font-size:20px}.rl .nm{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rl .tm{text-align:right;line-height:1.25}.rl small{display:block;opacity:.65;font-size:12px}
 .mt{text-align:center;opacity:.7;line-height:1.5;padding:14px 0}
 @media (orientation:landscape){
-#app{display:grid;height:100%;min-height:0;padding-bottom:calc(10px + 58px);--s:min(calc(var(--vh) - 78px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),56vw,720px);grid-template-columns:var(--s) minmax(240px,420px);grid-template-rows:auto auto auto auto minmax(0,1fr);gap:10px 22px;justify-content:center;align-content:center}
+#app{display:grid;height:100%;min-height:0;padding-bottom:calc(10px + 58px);--s:min(calc(var(--vh) - 78px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),56vw,720px);grid-template-columns:var(--s) minmax(240px,420px);grid-template-rows:auto auto auto auto minmax(0,1fr);gap:6px 22px;justify-content:center;align-content:center}
 #board{grid-column:1;grid-row:1/6;align-self:center}
 header,.diff,.tools,.pad{width:auto;grid-column:2}
-h1{font-size:clamp(16px,2.6vw,24px)}.diff button,.tools button{padding:7px 0}
+h1{font-size:clamp(16px,2.6vw,24px)}.diff button,.tools button{padding:5px 0;font-size:14px}#md .dn button{padding:5px 0}header .stat{font-size:13px;line-height:1.2}
 header{grid-row:1}#df{grid-row:2}#md{grid-row:3}.tools{grid-row:4}
 .pad{grid-row:5;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:8px;min-height:0}
 .pad button{aspect-ratio:auto;min-height:0;overflow:hidden;line-height:1.05;font-size:clamp(18px,calc(var(--s)/15),38px)}
@@ -74,13 +75,13 @@ header{grid-row:1}#df{grid-row:2}#md{grid-row:3}.tools{grid-row:4}
   <div class="diff" id="md"></div>
   <div id="board"></div>
   <div class="tools">
-    <button id="bu">되돌리기</button><button id="bn">메모</button><button id="be">지우기</button><button id="bh">힌트</button>
+    <button id="bu">되돌리기</button><button id="bn">메모</button><button id="be">지우기</button><button id="bh">힌트 +60초</button>
   </div>
   <div class="pad" id="pad"></div>
 </div>
 <div id="win"><div class="bx"><h2>🎉 완성했어요!</h2><p id="wt"></p><button class="pb sub" id="wb">새 게임</button></div></div>
 <script>
-const $=s=>document.querySelector(s),K='fam-sudoku-v1',D={'쉬움':1,'보통':2,'어려움':3},BL=51;
+const $=s=>document.querySelector(s),K='fam-sudoku-v1',D={'쉬움':1,'보통':2,'어려움':3},BLS={1:40,2:48,3:52};
 let sol,cur,given,notes,sel=-1,nm=false,hist=[],secs=0,miss=0,hints=0,diff='보통',done=false,mode='random',day='',rng=Math.random;
 const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const mk=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -114,16 +115,23 @@ function lsolve(p,cap){const g=p.slice(),c=g.map((v,i)=>v?0:cand(g,i));let lv=0,
    if(e)lv=3}
   if(!e)return 0}
  return lv||1}
-function mkpuz(w){let best=null,bs=-1;
+function mkpuz(w){const BL=BLS[w];let best=null,bs=-1;
  for(let t=0;t<400;t++){const p=sol.slice();let rm=0;
   for(const i of shuf([...Array(81).keys()])){if(rm>=BL)break;const v=p[i];p[i]=0;if(lsolve(p,w))rm++;else p[i]=v}
   const gr=lsolve(p,w);if(rm>=BL&&gr===w)return p;
   const sc=(rm>=BL?1000:rm)+gr;if(sc>bs){bs=sc;best=p}}
  return best}
-function gen(){day=today();rng=mode==='daily'?mk(hash(day+diff)):Math.random;const g=Array(81).fill(0);solve(g,1,true);sol=g.slice();const p=mkpuz(D[diff]);cur=p.slice();given=p.map(v=>v>0);notes=Array(81).fill(0);hist=[];secs=0;miss=0;hints=0;sel=-1;done=false;save();draw()}
-function save(){try{localStorage.setItem(K,JSON.stringify({sol,cur,given,notes,secs,miss,hints,diff,done,mode,day}))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem(K));if(s&&s.sol&&!s.done){if(s.mode==='daily'&&s.day!==today())return false;({sol,cur,given,notes,secs,miss,hints,diff,done,mode,day}=s);mode=mode||'random';return true}}catch(e){}return false}
+function gen(){day=today();rng=mode==='daily'?mk(hash(day+diff+dn)):Math.random;const g=Array(81).fill(0);solve(g,1,true);sol=g.slice();const p=mkpuz(D[diff]);cur=p.slice();given=p.map(v=>v>0);notes=Array(81).fill(0);hist=[];secs=0;miss=0;hints=0;sel=-1;done=false;save();draw()}
+function save(){try{localStorage.setItem(K,JSON.stringify({sol,cur,given,notes,secs,miss,hints,diff,done,mode,day,dn}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(K));if(s&&s.sol&&!s.done){if(s.mode==='daily'&&s.day!==today())return false;({sol,cur,given,notes,secs,miss,hints,diff,done,mode,day,dn}=s);mode=mode||'random';dn=dn||1;return true}}catch(e){}return false}
 const peer=(a,b)=>a!==b&&(a/9|0)===(b/9|0)||a%9===b%9&&a!==b||((a/27|0)===(b/27|0)&&(a%9/3|0)===(b%9/3|0)&&a!==b);
+const NQ=5,DK='fam-daily-v1';let dn=1;
+function dget(){try{const o=JSON.parse(localStorage.getItem(DK));if(o&&o.day===today())return o}catch(e){}return{day:today()}}
+const dly=()=>dget()[diff]||{};
+function dmark(){try{const o=dget();(o[diff]=o[diff]||{})[dn]=T();localStorage.setItem(DK,JSON.stringify(o))}catch(e){}}
+function nextTodo(from){const d=dly();for(let k=1;k<=NQ;k++){const n=((from-1+k)%NQ)+1;if(!(n in d))return n}return from}
+const T=()=>secs+miss*30+hints*60;let fl='',fu=0;
+function flash(t){fl=t;fu=Date.now()+1600;tick();setTimeout(tick,1700)}
 const fmt=s=>(s/60|0)+':'+String(s%60).padStart(2,'0');
 function draw(){const b=$('#board');let h='';
  for(let i=0;i<81;i++){const v=cur[i];let c='c';if(given[i])c+=' g';else if(v&&v!==sol[i])c+=' e';
@@ -132,32 +140,38 @@ function draw(){const b=$('#board');let h='';
   h+=`<div class="${c}" data-i="${i}">${inner}</div>`}
  b.innerHTML=h;
  $('#df').innerHTML=Object.keys(D).map(k=>`<button class="${k===diff?'on':''}" data-d="${k}">${k}</button>`).join('');
- $('#md').innerHTML=[['random','각자 다른 문제'],['daily','오늘의 문제 (모두 같음)']].map(([m,t])=>`<button class="${m===mode?'on':''}" data-m="${m}">${t}</button>`).join('');
+ const dd=dly();$('#app').classList.toggle('d',mode==='daily');
+ $('#md').innerHTML=[['random','각자 다른 문제'],['daily','오늘의 문제 (모두 같음)']].map(([m,t])=>`<button class="${m===mode?'on':''}" data-m="${m}">${t}</button>`).join('')+(mode==='daily'?'<div class="dn">'+[1,2,3,4,5].map(n=>`<button class="${n===dn?'on':''}${n in dd?' ck':''}" data-n="${n}">${n in dd?'✓ ':''}${n}번</button>`).join('')+'</div>':'');
  const cnt=Array(10).fill(0);cur.forEach((v,i)=>{if(v&&v===sol[i])cnt[v]++});
  $('#pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(d=>`<button data-n="${d}" ${cnt[d]>=9?'disabled':''}>${d}<small>${9-cnt[d]}</small></button>`).join('');
  $('#bn').className=nm?'on':'';$('#bn').textContent=nm?'메모 켬':'메모';
  tick()}
-function tick(){$('#st').innerHTML=`${fmt(secs)}<br>실수 ${miss}`}
+function tick(){$('#st').innerHTML=`${fmt(T())}<br>실수 ${miss} · 힌트 ${hints}`+(Date.now()<fu?`<br><b style="color:var(--err)">${fl}</b>`:'')}
 function snap(){hist.push([cur.slice(),notes.slice(),miss]);if(hist.length>200)hist.shift()}
 function put(n){if(sel<0||given[sel]||done)return;
  if(nm){if(cur[sel])return;snap();notes[sel]^=1<<n}
  else{if(cur[sel]===n)return;snap();cur[sel]=n;notes[sel]=0;
-  if(n!==sol[sel])miss++;else for(let i=0;i<81;i++)if(peer(sel,i))notes[i]&=~(1<<n)}
+  if(n!==sol[sel]){miss++;flash('실수 +30초')}else for(let i=0;i<81;i++)if(peer(sel,i))notes[i]&=~(1<<n)}
  save();draw();check()}
-function check(){if(cur.every((v,i)=>v===sol[i])){done=true;save();$('#wt').innerHTML=`난이도 ${diff}${mode==='daily'?' · 오늘의 문제':''}<br>걸린 시간 ${fmt(secs)} · 실수 ${miss}번 · 힌트 ${hints}번`;$('#win').classList.add('show')}}
+function check(){if(cur.every((v,i)=>v===sol[i])){done=true;save();$('#wt').innerHTML=`난이도 ${diff}${mode==='daily'?' · 오늘의 문제':''}<br><b style="font-size:1.25em">최종 기록 ${fmt(T())}</b><br>실제 ${fmt(secs)} + 실수 ${miss}번(+${miss*30}초) + 힌트 ${hints}번(+${hints*60}초)`;
+ let lb='새 게임';if(mode==='daily'){dmark();const d=dly(),c=Object.keys(d).length,sum=Object.values(d).reduce((a,b)=>a+b,0);
+  $('#wt').innerHTML+=`<br><br>오늘의 문제 ${dn}번 완료 (${c}/${NQ})`+(c>=NQ?`<br>🎉 오늘 ${NQ}문제를 모두 풀었어요!<br>합계 ${fmt(sum)}`:'');
+  lb=c>=NQ?'다시 풀기':`다음 문제 (${nextTodo(dn)}번)`}$('#wb').textContent=lb;$('#win').classList.add('show')}}
 $('#board').addEventListener('click',e=>{const c=e.target.closest('.c');if(c){sel=+c.dataset.i;draw()}});
 $('#pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)put(+b.dataset.n)});
 $('#df').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.d===diff&&!cur.every((v,i)=>given[i]||!v)&&!confirmNew())return;diff=b.dataset.d;gen()});
+ if(b.dataset.d===diff&&!cur.every((v,i)=>given[i]||!v)&&!confirmNew())return;diff=b.dataset.d;if(mode==='daily')dn=nextTodo(0);gen()});
 let pend=false,pt;function confirmNew(){if(pend){clearTimeout(pt);pend=false;return true}pend=true;const s=$('#st');s.textContent='한 번 더 누르면 새 게임';pt=setTimeout(()=>{pend=false;tick()},2200);return false}
-$('#md').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.m===mode)return;
- if(!done&&cur.some((v,i)=>v&&!given[i])&&!confirmNew())return;mode=b.dataset.m;gen()});
-$('#bu').onclick=()=>{if(!hist.length||done)return;[cur,notes,miss]=hist.pop();save();draw()};
+$('#md').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n?+b.dataset.n:0;
+ if(n?n===dn:b.dataset.m===mode)return;
+ if(!done&&cur.some((v,i)=>v&&!given[i])&&!confirmNew())return;
+ if(n)dn=n;else{mode=b.dataset.m;if(mode==='daily')dn=nextTodo(0)}gen()});
+$('#bu').onclick=()=>{if(!hist.length||done)return;[cur,notes]=hist.pop();save();draw()};
 $('#bn').onclick=()=>{nm=!nm;draw()};
 $('#be').onclick=()=>{if(sel<0||given[sel]||done)return;if(!cur[sel]&&!notes[sel])return;snap();cur[sel]=0;notes[sel]=0;save();draw()};
 $('#bh').onclick=()=>{if(done)return;let i=sel;if(i<0||given[i]||cur[i]===sol[i]){const w=[];cur.forEach((v,k)=>{if(v!==sol[k])w.push(k)});if(!w.length)return;i=w[Math.random()*w.length|0]}
- snap();sel=i;cur[i]=sol[i];notes[i]=0;hints++;for(let k=0;k<81;k++)if(peer(i,k))notes[k]&=~(1<<sol[i]);save();draw();check()};
-$('#wb').onclick=()=>{$('#win').classList.remove('show');gen()};
+ snap();sel=i;cur[i]=sol[i];notes[i]=0;hints++;flash('힌트 +60초');for(let k=0;k<81;k++)if(peer(i,k))notes[k]&=~(1<<sol[i]);save();draw();check()};
+$('#wb').onclick=()=>{$('#win').classList.remove('show');if(mode==='daily')dn=nextTodo(dn);gen()};
 setInterval(()=>{if(!done&&!document.hidden){secs++;tick();if(secs%10===0)save()}},1000);
 document.addEventListener('keydown',e=>{if(e.key>='1'&&e.key<='9')put(+e.key);else if(e.key==='Backspace'||e.key==='Delete')$('#be').click();else if(sel>=0){const m={ArrowLeft:-1,ArrowRight:1,ArrowUp:-9,ArrowDown:9}[e.key];if(m&&sel+m>=0&&sel+m<81){sel+=m;draw()}}});
 document.addEventListener('gesturestart',e=>e.preventDefault());
